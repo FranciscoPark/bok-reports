@@ -1,0 +1,3 @@
+bok_downloads/
+*.part
+__pycache__/
