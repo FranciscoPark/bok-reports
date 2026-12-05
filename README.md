@@ -92,3 +92,9 @@ MIT 라이선스 대상이 아니며**, 한국은행의 저작권 정책을 따�
 
 The code is MIT-licensed. Bank of Korea content, including PDFs downloaded with this tool,
 is **not** covered by that license and remains subject to the Bank of Korea's copyright policy.
+
+## Tests
+
+```sh
+python3 -m unittest discover tests   # offline parsing tests, stdlib only
+```

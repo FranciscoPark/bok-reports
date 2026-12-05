@@ -301,10 +301,40 @@ def cmd_search(args):
 
 # ---------------------------------------------------------------- files
 
-def list_files(token):
-    board, ntt_id, menu_no = parse_id(token)
-    url = view_url(board, ntt_id, menu_no)
-    text = fetch_text(url)
+FILE_BOX_RE = re.compile(r'<div class="snb-item depth-1 file-box[^"]*"[^>]*>\s*<a [^>]*href="([^"]+)"[^>]*>'
+                         r'\s*<div class="snb-text">(.*?)</div>', re.S)
+VIEWER_RE = re.compile(r'/pdfjs/viewer\.html\?file=([^"#&]+)')
+
+
+def viewer_files(text):
+    """Attachments of HTML-style report posts (e.g. 통화신용정책보고서, board B0000156).
+
+    These posts have no <dl class="down"> block; the report PDF is only linked through the
+    site's pdf.js viewer (`viewer.html?file=/fileSrc/...pdf`, sometimes %-encoded) and other
+    files through fileDown.do links in the side menu's "file-box" items.
+    """
+    files, seen = [], set()
+    for href, label in FILE_BOX_RE.findall(text):
+        href, name = html.unescape(href), clean(label)
+        v = VIEWER_RE.search(href)
+        if v:
+            path = urllib.parse.unquote(v.group(1))
+            if not path.startswith("/fileSrc/"):
+                continue
+            url, ftype = BASE + urllib.parse.quote(path, safe="/()"), "pdf"
+            name += ".pdf"
+        elif "fileDown.do" in href:
+            url = href if href.startswith("http") else BASE + href
+            ftype = os.path.splitext(name)[1].lstrip(".").lower() or "file"
+        else:
+            continue
+        if url not in seen:
+            seen.add(url)
+            files.append({"index": len(files) + 1, "name": name, "type": ftype, "url": url})
+    return files
+
+
+def parse_post(text, url):
     t = re.search(r'<meta property="og:title" content="([^"]*)"', text)
     if not t:
         raise BokError(f"no title on {url}; not a post page or layout changed")
@@ -318,11 +348,21 @@ def list_files(token):
             ext = os.path.splitext(name)[1] or os.path.splitext(href)[1]
             files.append({"index": len(files) + 1, "name": name,
                           "type": ext.lstrip(".").lower(), "url": BASE + html.unescape(href)})
-    elif "/fileSrc/" in text:
-        raise BokError(f"{url} mentions /fileSrc/ but the attachment block was not "
+    if not any(f["type"] == "pdf" for f in files):
+        for f in viewer_files(text):
+            files.append({**f, "index": len(files) + 1})
+    if not files and "/fileSrc/" in text:
+        raise BokError(f"{url} mentions /fileSrc/ but no attachment block or viewer link was "
                        "found; site layout may have changed")
-    return {"id": make_id(board, ntt_id, menu_no), "title": title,
-            "date": date.group(1) if date else "", "url": url, "files": files}
+    return {"title": title, "date": date.group(1) if date else "", "files": files}
+
+
+def list_files(token):
+    board, ntt_id, menu_no = parse_id(token)
+    url = view_url(board, ntt_id, menu_no)
+    post = parse_post(fetch_text(url), url)
+    return {"id": make_id(board, ntt_id, menu_no), "title": post["title"],
+            "date": post["date"], "url": url, "files": post["files"]}
 
 
 def cmd_files(args):

@@ -10,7 +10,7 @@
       "name": "bok-reports",
       "source": "./",
       "description": "Search BOK 조사연구 publications by keyword, date range and category; list attachments; download one PDF per call.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "license": "MIT"
     }
   ]

@@ -22,7 +22,8 @@ Script: `scripts/bok.py` (Python 3, stdlib only). Run it as `python3 <this skill
    like `P0002359:11067100:200066` (board : nttId : menuNo). Add `--json` for machine-readable rows
    (`id, title, date, category, department, board, url`).
 2. **Pick** the post the user wants. If unsure, show the user the top hits and ask.
-3. **Files** — list its attachments (some posts have only .hwp/.xlsx):
+3. **Files** — list its attachments (some posts have only .hwp/.xlsx; HTML-style reports such as
+   recent 통화신용정책보고서 expose their PDF only via the site's PDF viewer, which `files` also lists):
    ```sh
    python3 scripts/bok.py files P0002359:11067100:200066
    ```

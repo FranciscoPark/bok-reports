@@ -1,6 +1,6 @@
 {
   "name": "bok-reports",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Search Bank of Korea (한국은행) 조사연구 publications live and download one PDF at a time. Unofficial; not affiliated with the Bank of Korea.",
   "author": {
     "name": "FranciscoPark",
