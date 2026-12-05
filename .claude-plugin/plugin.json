@@ -1,0 +1,13 @@
+{
+  "name": "bok-reports",
+  "version": "0.1.0",
+  "description": "Search Bank of Korea (한국은행) 조사연구 publications live and download one PDF at a time. Unofficial; not affiliated with the Bank of Korea.",
+  "author": {
+    "name": "FranciscoPark",
+    "url": "https://github.com/FranciscoPark"
+  },
+  "homepage": "https://github.com/FranciscoPark/bok-reports",
+  "repository": "https://github.com/FranciscoPark/bok-reports",
+  "license": "MIT",
+  "keywords": ["bank-of-korea", "한국은행", "economics", "reports", "pdf", "claude-skill"]
+}

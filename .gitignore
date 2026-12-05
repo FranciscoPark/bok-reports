@@ -1,3 +1,5 @@
 bok_downloads/
 *.part
 __pycache__/
+.DS_Store
+.claude/
